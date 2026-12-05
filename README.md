@@ -1,24 +1,45 @@
-# Zakaria Ech.Chifaouy — Portfolio
+# zech's portfolio
 
-Static portfolio site (plain HTML + CSS, no build step).
+Plain HTML, CSS and JavaScript. No build step, no framework, no server.
+
+## Files
+
+```
+index.html               the page
+404.html                 shown by GitHub Pages for a missing URL
+.nojekyll                tells GitHub Pages to serve files as they are
+assets/css/style.css     all the styles and scene animations
+assets/js/art.js         illustrations for the bigger projects, and the cub3D raycaster (canvas)
+assets/js/art2.js        illustrations for the other projects
+assets/js/main.js        the list of projects, filters, the detail view, skills
+assets/img/              portrait (webp + jpg, full size and phone size)
+
+assets/favicon.svg
+```
+
+All paths are relative, so the site works both at `https://zech-chi.github.io/`
+and at a project address like `https://zech-chi.github.io/portfolio/`.
+
+## Run it locally
+
+```
+python3 -m http.server 8000
+```
+
+then open http://localhost:8000
 
 ## Deploy on GitHub Pages
 
-1. Create a repo named **`zech-chi.github.io`** (your site will be at `https://zech-chi.github.io`), or any name (site at `https://zech-chi.github.io/<repo>`).
-2. Upload everything in this folder to the repo root (keep `.nojekyll`):
-   ```bash
-   git init && git add . && git commit -m "portfolio"
-   git branch -M main
-   git remote add origin https://github.com/zech-chi/zech-chi.github.io.git
-   git push -u origin main
-   ```
-3. Repo → **Settings → Pages** → Source: *Deploy from a branch* → `main` / `(root)` → Save.
+1. Push this folder's contents to the root of a GitHub repository.
+   - Repo named `zech-chi.github.io`: the site is at `https://zech-chi.github.io/`.
+   - Any other name, like `portfolio`: the site is at `https://zech-chi.github.io/portfolio/`.
+2. In the repository, open **Settings > Pages**.
+3. Under **Build and deployment**, pick **Deploy from a branch**, branch `main`, folder `/ (root)`, then **Save**.
+4. Wait a minute, then open the address shown on that page.
 
-## Structure
+## Editing content
 
-```
-index.html
-assets/style.css
-assets/img/                          screenshots & sprites
-assets/Zakaria_Ech_Chifaouy_Portfolio.pdf   downloadable PDF version
-```
+- Projects: `PROJECTS` in `assets/js/main.js`. Each one names its picture with `art` and its filter with `cat`.
+- Pictures: one function per project in `assets/js/art.js` or `assets/js/art2.js`.
+- After changing CSS, JS or the photo, bump its `?v=` number in `index.html` so browsers load the new file.
+- Skills: `SKILLS` in `assets/js/main.js`.
