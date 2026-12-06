@@ -334,3 +334,9 @@ footer{border-top:1px solid var(--line)}
 .pf-photo img{display:block; width:100%; height:auto; aspect-ratio:1122/806; object-fit:cover}
 .profile .pf-head{padding-top:0}
 .profile .pf-head b{font-size:19px}
+
+/* profile links under the hero buttons */
+.socials{list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 0; padding:0}
+.socials a{display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:7px 14px 7px 12px; border:1px solid var(--line2); border-radius:999px; background:var(--surface); color:var(--mute); font-size:14px; font-weight:500; text-decoration:none; transition:color .2s, border-color .2s, transform .15s}
+.socials a:hover, .socials a:focus-visible{color:var(--fg); border-color:var(--teal); transform:translateY(-1px)}
+.socials .ico{color:var(--teal)}
