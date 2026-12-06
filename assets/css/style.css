@@ -340,3 +340,12 @@ footer{border-top:1px solid var(--line)}
 .socials a{display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:7px 14px 7px 12px; border:1px solid var(--line2); border-radius:999px; background:var(--surface); color:var(--mute); font-size:14px; font-weight:500; text-decoration:none; transition:color .2s, border-color .2s, transform .15s}
 .socials a:hover, .socials a:focus-visible{color:var(--fg); border-color:var(--teal); transform:translateY(-1px)}
 .socials .ico{color:var(--teal)}
+
+/* profile icons in the top bar, next to GitHub */
+.bar-links{display:flex; align-items:center; gap:6px}
+.icon-btn{display:grid; place-items:center; width:40px; height:40px; border-radius:10px; border:1px solid var(--line2); background:var(--surface); color:var(--mute); transition:color .2s, border-color .2s}
+.icon-btn:hover, .icon-btn:focus-visible{color:var(--teal); border-color:var(--teal)}
+.icon-btn .ico{width:18px; height:18px}
+@media (max-width: 900px){ .bar-links{margin-left:auto} .bar .bar-links .btn{margin-left:0} }
+@media (max-width: 620px){ .bar-links .gh span{display:none} .bar-links .gh{width:40px; padding:0} }
+@media (max-width: 480px){ .brand-name{display:none} .bar-links{gap:5px} }
