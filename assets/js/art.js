@@ -446,16 +446,58 @@ ART.solong = () => {
   const coinAt = [[2,2],[13,2],[9,5],[7,7]].map(([cx,cy])=>steps.findIndex(([x,y])=>x===cx&&y===cy));
   coinAt.forEach((k,i)=>{ const p = (k/total*100).toFixed(2); kf += `@keyframes sl-c${i}{0%,${p}%{opacity:1;transform:none}${(+p+1.5).toFixed(2)}%,99%{opacity:0;transform:translateY(-14px)}100%{opacity:1}}`; });
   kf += `.hero-walk{animation:sl-walk ${dur}s steps(1,end) infinite}` + coinAt.map((k,i)=>`.coin${i}{animation:sl-c${i} ${dur}s linear infinite}`).join('');
+  // the enemy: every time it moves it runs BFS from itself to the hero and takes the first step of the shortest path
+  const free = (x,y) => map[y] && map[y][x] && map[y][x] !== '1';
+  const bfs = (from, to) => {
+    const key = (x,y) => y*100+x, prev = new Map([[key(...from), null]]), q = [from], seen = [];
+    while(q.length){ const [x,y] = q.shift(); seen.push([x,y]);
+      if(x===to[0] && y===to[1]) break;
+      for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){ const nx=x+dx, ny=y+dy;
+        if(free(nx,ny) && !prev.has(key(nx,ny))){ prev.set(key(nx,ny), [x,y]); q.push([nx,ny]); } } }
+    const path = []; let c = to; while(c){ path.unshift(c); c = prev.get(key(...c)); }
+    return {path, seen};
+  };
+  const EVERY = 2;                       // the enemy moves once for every two hero moves
+  let en = [12,1]; const enemy = [], plans = [];
+  for(let i=0;i<=N;i++){
+    if(i>0 && i%EVERY===0){ const r = bfs(en, steps[i]); plans.push({i, from:en, ...r}); if(r.path.length>2) en = r.path[1]; }
+    enemy.push(en);
+  }
+  const caught = steps.some((p,i)=>p[0]===enemy[i][0] && p[1]===enemy[i][1]);
+  const tick = dur/total, kt = t => (t/dur).toFixed(4);
+  const disc = (from,to) => `<animate attributeName="opacity" dur="${dur}s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;${kt(from)};${kt(Math.min(to,dur-.001))}"/>`;
+  const cx = x => ox + x*S + S/2, cy = y => oy + y*S + S/2;
+  let plan = '';
+  plans.forEach((p,k) => {
+    const to = k+1 < plans.length ? plans[k+1].i*tick : N*tick;
+    const flood = p.seen.map(([x,y])=>`M${ox+x*S+3} ${oy+y*S+3}h${S-6}v${S-6}h-${S-6}z`).join('');
+    plan += `<g opacity="0"><path d="${flood}" fill="${C.t}" fill-opacity=".10"/>
+      <polyline points="${(p.path.length>2?p.path.slice(1):p.path).map(([x,y])=>`${cx(x)},${cy(y)}`).join(' ')}" fill="none" stroke="${C.a}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+      ${mono(608,52,`BFS: ${Math.max(1,p.path.length-2)} tiles to you`,{s:15,c:C.t,a:'end'})}${disc(p.i*tick, to)}</g>`;
+  });
+  // ghost-like pixel enemy, 8x8
+  const gh = ['..wwww..','.wwwwww.','wwwwwwww','wkkwwkkw','wktwwktw','wwwwwwww','wwwwwwww','w.ww.ww.'];
+  const gcol = {w:C.w, k:C.k, t:C.t};
+  let g = ''; gh.forEach((r,y)=>[...r].forEach((c,x)=>{ if(c!=='.') g += `<rect x="${x*3.5}" y="${y*3.5}" width="3.6" height="3.6" fill="${gcol[c]}"/>`; }));
+  const ev = [], ek = [];
+  enemy.forEach((p,i)=>{ ev.push(`${ox+p[0]*S+4} ${oy+p[1]*S+4}`); ek.push(kt(i*tick)); });
   const body = `
   <style>${kf}</style>
-  <text x="32" y="52" fill="${C.w}" font-size="15" font-family="var(--f-mono)">moves: <tspan fill="${C.a}">${N}</tspan></text>
-  <text x="608" y="52" text-anchor="end" fill="${C.g}" font-size="15" font-family="var(--f-mono)">collect all, then exit</text>
+  <text x="32" y="52" fill="${C.w}" font-size="15" font-family="var(--f-mono)">moves:</text>
+  ${steps.map((_,i)=>`<text x="94" y="52" fill="${C.a}" font-size="15" font-family="var(--f-mono)" opacity="0">${i}${disc(i*tick, i===N?dur:(i+1)*tick)}</text>`).join('')}
+  <g opacity="1">${mono(608,52,'collect all, then exit',{s:15,c:C.g,a:'end'})}<animate attributeName="opacity" dur="${dur}s" repeatCount="indefinite" calcMode="discrete" values="1;0" keyTimes="0;${kt(plans[0].i*tick)}"/></g>
+  <g opacity="0">${mono(608,52,'made it out',{s:15,c:C.a,a:'end'})}${disc(N*tick, dur)}</g>
   ${tiles}
+  ${plan}
   ${cpos.map((p,i)=>coin(p[0],p[1],i)).join('')}
   ${exit}
+  <g><animateTransform attributeName="transform" type="translate" dur="${dur}s" repeatCount="indefinite" calcMode="discrete" values="${ev.join(';')}" keyTimes="${ek.join(';')}"/>
+    <ellipse cx="14" cy="30" rx="11" ry="3" fill="${C.k}" opacity=".5"/><g class="bob-s">${g}</g></g>
   <g class="hero-walk"><g transform="translate(${ox+S+4} ${oy+5*S+4})">${h}</g></g>
+  ${sans(32,428,'Every move, the enemy runs BFS: the shortest-path idea from my problem solving.',{s:13,c:C.g})}
   `;
-  return svg('sl', 'so_long: a top-down pixel map with walls, four coins, a small hero and an exit door', body);
+  if(caught) console.warn('so_long scene: enemy catches the hero');
+  return svg('sl', 'so_long: a pixel hero collects coins and reaches the exit while a ghost enemy chases it; each move the enemy runs BFS over the map and follows the shortest path, shown as a dotted line', body);
 };
 
 /* ---------- Darkly: a magnifier finds the weakness in a login form ---------- */

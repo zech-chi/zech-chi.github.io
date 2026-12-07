@@ -180,24 +180,47 @@ ART.pushswap = () => {
 
 /* ---------- minitalk: a message sent bit by bit with signals ---------- */
 ART.minitalk = () => {
-  const bits = '01101000'.split('');
+  const msg = 'Hi zech', C1 = 2.6, hold = 3, T = msg.length*C1 + hold;
+  const bin = ch => ch.charCodeAt(0).toString(2).padStart(8,'0');
+  const show = ch => ch === ' ' ? 'space' : `'${ch}'`;
+  const kt = t => (Math.min(t,T-.001)/T).toFixed(4);
+  const disc = (from,to) => `<animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;${kt(from)};${kt(to)}"/>`;
+  const gap = .24, fly = .8;
+  let flying = '', client = '', server = '', cap = '';
+  [...msg].forEach((ch,k) => {
+    const t0 = k*C1, bits = bin(ch), end = k+1 < msg.length ? (k+1)*C1 : T;
+    bits.split('').forEach((b,i) => {
+      const s0 = t0 + i*gap, s1 = s0 + fly;
+      flying += `<g opacity="0"><circle r="11" fill="${b==='1'?C.a:C.t}"/>${mono(0,4.5,b,{s:12,c:C.k,a:'middle',w:700})}
+        <animateMotion dur="${T}s" repeatCount="indefinite" path="M240 156 H400" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${kt(s0)};${kt(s1)};1"/>${disc(s0,s1)}</g>`;
+    });
+    // client: which character is going out, its bits lighting up as they leave
+    client += `<g opacity="0">${mono(48,204,show(ch),{s:13,c:C.w,w:700})}
+      ${bits.split('').map((b,i)=>`<g>${mono(96+i*14,204,b,{s:13,c:C.s4})}<g opacity="0">${mono(96+i*14,204,b,{s:13,c:b==='1'?C.a:C.t,w:700})}${disc(t0+i*gap,end)}</g></g>`).join('')}${disc(t0,end)}</g>`;
+    // server: the message grows once all 8 bits of the character are in
+    const done = t0 + 7*gap + fly, next = k+1 < msg.length ? (k+1)*C1 + 7*gap + fly : T;
+    server += `<g opacity="0">${mono(428,182,msg.slice(0,k+1),{s:22,c:C.t,w:700})}${disc(done, k+1 < msg.length ? next : T)}</g>`;
+    cap += `<g opacity="0">${sans(320,392,`${show(ch)} is ${bits}: 8 signals for one character`,{s:13,c:C.g,a:'middle'})}${disc(t0,end)}</g>`;
+  });
   const body = `
   ${win(30,70,200,170,'client','',{url:false})}
-  ${mono(48,140,'./client 4242',{s:13,c:C.a})}${mono(48,166,'"hi"',{s:15,w:700})}
+  ${mono(48,136,'./client 4242',{s:13,c:C.a})}${mono(48,164,'"Hi zech"',{s:15,w:700})}
+  ${client}
   ${win(410,70,200,170,'server','',{url:false})}
-  ${mono(428,140,'PID 4242',{s:13,c:C.g})}${mono(428,170,'hi',{s:22,c:C.t,w:700,cls:'line-in',st:'animation-delay:2s'})}
+  ${mono(428,136,'PID 4242',{s:13,c:C.g})}
+  ${server}
+  <g opacity="0">${mono(428,214,'message received',{s:12,c:C.a})}${disc(msg.length*C1 - C1 + 7*gap + fly, T)}</g>
   <path d="M232 156 H408" stroke="${C.s4}" stroke-width="10" stroke-linecap="round"/>
-  ${bits.map((b,i)=>`<g><circle r="11" fill="${b==='1'?C.a:C.t}"/>${mono(0,4.5,b,{s:12,c:C.k,a:'middle',w:700})}
-      <animateMotion dur="3.2s" begin="-${(i*.4).toFixed(1)}s" repeatCount="indefinite" path="M240 156 H400"/></g>`).join('')}
+  ${flying}
   <g transform="translate(150 290)">
     <rect width="150" height="58" rx="12" fill="${C.s2}" stroke="${C.a}" stroke-width="2"/>${mono(75,26,'SIGUSR1',{s:14,c:C.a,a:'middle',w:700})}${sans(75,46,'means 1',{s:12,c:C.g,a:'middle'})}
   </g>
   <g transform="translate(340 290)">
     <rect width="150" height="58" rx="12" fill="${C.s2}" stroke="${C.t}" stroke-width="2"/>${mono(75,26,'SIGUSR2',{s:14,c:C.t,a:'middle',w:700})}${sans(75,46,'means 0',{s:12,c:C.g,a:'middle'})}
   </g>
-  ${sans(320,392,'8 signals make one character: 01101000 is h',{s:13,c:C.g,a:'middle'})}
+  ${cap}
   `;
-  return svg('mt','minitalk: a client sends the word hi to a server as bits, each bit one UNIX signal', body);
+  return svg('mt','minitalk: a client sends the message Hi zech to a server one character at a time, each bit one UNIX signal, and the server prints it', body);
 };
 
 /* ---------- Philosophers: a round table; each turn two philosophers take both forks and eat ---------- */
