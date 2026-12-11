@@ -349,3 +349,14 @@ footer{border-top:1px solid var(--line)}
 @media (max-width: 900px){ .bar-links{margin-left:auto} .bar .bar-links .btn{margin-left:0} }
 @media (max-width: 620px){ .bar-links .gh span{display:none} .bar-links .gh{width:40px; padding:0} }
 @media (max-width: 480px){ .brand-name{display:none} .bar-links{gap:5px} }
+
+/* ---------- mouse effects (assets/js/fx.js adds .fx on desktop only) ---------- */
+.fx-spot{position:fixed; inset:0; z-index:2; pointer-events:none; opacity:0; transition:opacity .4s; mix-blend-mode:screen;
+  background:radial-gradient(520px circle at var(--x) var(--y), rgba(34,185,185,.09), rgba(42,71,71,.05) 40%, transparent 70%)}
+.fx-spot.on{opacity:1}
+.fx :is(.card, .job, .profile){position:relative}
+.fx :is(.card, .job, .profile)::after{content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none; z-index:3;
+  background:radial-gradient(240px circle at var(--gx,-999px) var(--gy,-999px), var(--teal), rgba(255,182,0,.5) 35%, transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude}
+.fx-ripple{position:fixed; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; border:2px solid var(--teal); pointer-events:none; z-index:90; animation:fx-rip .6s var(--ease) forwards}
+@keyframes fx-rip{to{scale:7; opacity:0; border-width:.5px}}
